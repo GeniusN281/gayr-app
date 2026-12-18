@@ -111,6 +111,33 @@
             if (d.value === null) localStorage.removeItem(PREFIX + d.key);
             else if (typeof d.value === 'string' && d.value.length < 200000) localStorage.setItem(PREFIX + d.key, d.value);
           } catch (err) {}
+        } else if (d.type === 'gayr-title') {
+          if (typeof d.title === 'string' && d.title) document.title = d.title.slice(0, 120);
+        } else if (d.type === 'gayr-notify-ask') {
+          var src = e.source, org = e.origin;
+          var reply = function (st) { try { src.postMessage({ type: 'gayr-notify-state', state: String(st) }, org); } catch (err) {} };
+          if (!('Notification' in window)) reply('unsupported');
+          else if (Notification.permission !== 'default') reply(Notification.permission);
+          else {
+            try {
+              var pr = Notification.requestPermission(function (st) { reply(st); });
+              if (pr && pr.then) pr.then(reply, function () { reply('denied'); });
+            } catch (err) { reply('denied'); }
+          }
+        } else if (d.type === 'gayr-notify') {
+          if ('Notification' in window && Notification.permission === 'granted' && typeof d.title === 'string' && document.visibilityState !== 'visible') {
+            try {
+              var n = new Notification(d.title.slice(0, 80), { body: String(d.body || '').slice(0, 160), tag: String(d.tag || '').slice(0, 40) || undefined });
+              n.onclick = function () { window.focus(); n.close(); };
+            } catch (err) {}
+          }
+        } else if (d.type === 'gayr-route') {
+          if (history.replaceState) {
+            try {
+              var nextH = (typeof d.hash === 'string' && d.hash && d.hash !== '#/') ? d.hash : '';
+              history.replaceState(null, '', location.pathname + location.search + nextH);
+            } catch (err) {}
+          }
         } else if (d.type === 'gate-approved') {
           if (typeof d.token === 'string' && d.token) set('gate_token', d.token);
           document.getElementById('wait').hidden = false;
