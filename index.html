@@ -65,7 +65,9 @@
     })();
     (function () {
       var EXEC_URL = 'https://script.google.com/macros/s/AKfycbyk-PhYtR7zLBG1YOCGdSnSuHbFl6PBbRRtUXvitkG_MQjW3RcNv2Nb4-OcmSORMDk/exec';
-      var KEYS = ['gayr-session', 'gayr-chat'];
+      // Kept here for the app's frame, which forgets its own storage: the sign-in, the chat copy, and the account
+      // (so the app opens at once and checks with the server behind it).
+      var KEYS = ['gayr-session', 'gayr-chat', 'gayr-me'];
       var PREFIX = 'gayr-copy:';
       var FROM = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
       var frame = document.getElementById('app');
@@ -130,10 +132,14 @@
           KEYS.forEach(function (k) { var v = get(k); if (v !== null) items[k] = v; });
           e.source.postMessage({ type: 'gayr-restore', items: items }, e.origin);
         } else if (d.type === 'gayr-save' && KEYS.indexOf(d.key) >= 0) {
+          // A value too big to keep here, or one the browser refuses, removes the one kept before: the app's frame
+          // never gets back an older copy than it last wrote.
           try {
-            if (d.value === null) localStorage.removeItem(PREFIX + d.key);
-            else if (typeof d.value === 'string' && d.value.length < 200000) localStorage.setItem(PREFIX + d.key, d.value);
-          } catch (err) {}
+            if (typeof d.value === 'string' && d.value.length < 200000) localStorage.setItem(PREFIX + d.key, d.value);
+            else localStorage.removeItem(PREFIX + d.key);
+          } catch (err) {
+            try { localStorage.removeItem(PREFIX + d.key); } catch (err2) {}
+          }
         } else if (d.type === 'gayr-title') {
           if (typeof d.title === 'string' && d.title) document.title = d.title.slice(0, 120);
         } else if (d.type === 'gayr-notify-ask') {
