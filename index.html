@@ -35,8 +35,8 @@
     /* The emblem, drawn in by the build (emblemSvg in public/js/ui.js): its electrons run at Home's speed while the
        app opens, as the hero's do; the orbits and globe stay put. Reduced motion: every part where İsmail's logo has it. */
     .wait .emblem { display: block; width: 72px; height: 72px; overflow: visible; }
-    .wait .e-x { transform: translateX(var(--x0)); animation: electronX var(--d) cubic-bezier(0.37, 0, 0.63, 1) var(--p) infinite alternate; }
-    .wait .e-y { transform: translateY(var(--y0)); animation: electronY var(--d) cubic-bezier(0.37, 0, 0.63, 1) calc(var(--p) - var(--d) / 2) infinite alternate; }
+    .wait .e-x { transform: translateX(var(--x0)); animation: electronX var(--d) cubic-bezier(0.37, 0, 0.63, 1) calc(var(--p) + var(--t, 0s)) infinite alternate; }
+    .wait .e-y { transform: translateY(var(--y0)); animation: electronY var(--d) cubic-bezier(0.37, 0, 0.63, 1) calc(var(--p) - var(--d) / 2 + var(--t, 0s)) infinite alternate; }
     @keyframes electronX { from { transform: translateX(-44px); } to { transform: translateX(44px); } }
     @keyframes electronY { from { transform: translateY(-14.5px); } to { transform: translateY(14.5px); } }
     .wait-bar { width: 140px; height: 4px; border-radius: 999px; background: #EEF2F6; overflow: hidden; }
@@ -57,6 +57,12 @@
   <iframe id="app" credentialless title="GAYR Platform" allow="clipboard-write; web-share"></iframe>
   <noscript><p class="wait">GAYR Platform requires JavaScript.</p></noscript>
   <script>
+    // The wait card's electrons keep the clock, as the app's own first screen does (.boot-card), so when Google's
+    // frame takes over they carry on from where they were.
+    (function () {
+      var e = document.querySelector('#wait .emblem');
+      if (e) e.style.setProperty('--t', '-' + ((Date.now() / 1000) % 86400).toFixed(2) + 's');
+    })();
     (function () {
       var EXEC_URL = 'https://script.google.com/macros/s/AKfycbyk-PhYtR7zLBG1YOCGdSnSuHbFl6PBbRRtUXvitkG_MQjW3RcNv2Nb4-OcmSORMDk/exec';
       var KEYS = ['gayr-session', 'gayr-chat'];
